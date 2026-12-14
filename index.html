@@ -248,6 +248,18 @@ const DATA = {
   ]
 };
 
+/* ---------- open on the quarter that has started (school year runs Aug-Jun) ---------- */
+function currentQuarter(qs){
+  const t=new Date(), mo=t.getMonth()+1, today=(mo<8?mo+12:mo)*100+t.getDate();
+  let cur=Object.keys(qs)[0];
+  for(const q in qs){
+    const [m,d]=qs[q].split("-")[0].split("/").map(Number);
+    if((m<8?m+12:m)*100+d<=today) cur=q;
+  }
+  return cur;
+}
+DATA.activeQ = currentQuarter(DATA.quarters);
+
 /* ---------- scale 603-unit layout to the device width (max 430px on desktop) ---------- */
 function fit(){ document.documentElement.style.setProperty('--z', Math.min(innerWidth,430)/603); }
 fit(); addEventListener('resize', fit);
