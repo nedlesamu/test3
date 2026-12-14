@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus – Overview (learning replica)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --header:#0a5381;      /* top bar + school sub-bar */
+    --navy:#122e4c;        /* school name bar, active pill */
+    --text:#0b4f7c;        /* body blue text */
+    --info:#58bfd9;        /* My Info button */
+    --green:#9fcd64;       /* A grades */
+    --blue:#8fcbe0;        /* B grades */
+    --red:#f25c5c;         /* In Progress */
+    --row:#ececec;         /* striped rows */
+    --gray-icon:#7a7a7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#d9d9d9}
+  body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;color:var(--text);
+       display:flex;justify-content:center;min-height:100vh}
+  /* Layout is drawn in 603-unit "design pixels" (half of the 1206px iPhone screenshot),
+     then scaled to the real screen width by the script at the bottom. */
+  body{zoom:var(--z,1)}
+  .phone{width:603px;background:#fff;height:calc(100vh / var(--z,1));position:relative;
+         display:flex;flex-direction:column;overflow:hidden}
+
+  /* ---------- top bar ---------- */
+  .topbar{background:var(--header);height:74px;display:flex;align-items:center;
+          justify-content:center;position:sticky;top:0;z-index:20;flex-shrink:0}
+  .topbar h1{color:#fff;font-size:20px;font-weight:700;letter-spacing:.2px}
+  .topbar .burger,.topbar .back{position:absolute;left:22px;top:50%;transform:translateY(-50%);
+          background:none;border:0;cursor:pointer;padding:6px}
+  .burger span{display:block;width:22px;height:3px;background:#fff;margin:4px 0;border-radius:1px}
+  .back svg{width:22px;height:22px;fill:#fff}
+
+  .scroll{flex:1;overflow-y:auto;padding-bottom:70px}
+
+  /* ---------- profile ---------- */
+  .profile{background:var(--header);display:flex;align-items:center;justify-content:center;
+           gap:22px;padding:8px 0 18px}
+  .avatar{width:78px;height:78px;border-radius:50%;background:#e6e6e6;border:0;
+          display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .avatar svg{width:70px;height:70px}
+  .avatar{cursor:pointer}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* ---------- My Info (profile) ---------- */
+  .infohead{background:var(--header);display:flex;flex-direction:column;align-items:center;padding:22px 0 18px;gap:12px}
+  .avatar.lg{width:130px;height:130px}
+  .avatar.lg svg{width:118px;height:118px}
+  .infohead .who{font-size:22px}
+  .photobtns{display:flex;gap:10px}
+  .photobtns button{background:var(--info);color:#fff;border:0;border-radius:3px;padding:8px 14px;
+                    font:400 16px Lato,sans-serif;cursor:pointer}
+  .photobtns button.ghost{background:transparent;border:1px solid #fff}
+  .who{color:#fff;font-size:24px;text-align:center;line-height:1.45}
+
+  /* ---------- pill tabs ---------- */
+  .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 8px 11px;
+         background:#fff;border-bottom:2px solid #ddd}
+  .pill{border:2px solid var(--navy);border-radius:7px;background:#fff;color:var(--navy);
+        font:700 16.5px Lato,sans-serif;height:30px;cursor:pointer}
+  .pill.active{background:var(--navy);color:#fff;font-weight:400}
+
+  /* ---------- school card ---------- */
+  .card{margin:8px 4px 0;border:1px solid #cfcfcf;border-radius:8px 8px 0 0;overflow:hidden;
+        box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .school{background:var(--navy);color:#fff;font-size:19.5px;padding:20px 26px}
+  .infobar{background:var(--header);padding:7px 0 8px;display:flex;justify-content:center}
+  .myinfo{background:var(--info);color:#fff;border:0;border-radius:3px;width:184px;height:39px;
+          font:400 20px Lato,sans-serif;cursor:pointer}
+  .sess{display:flex;align-items:center;border-bottom:1px solid #e1e1e1;color:#1d3c5c}
+  .sess .lbl{width:114px;flex-shrink:0;padding-left:6px;font:italic 700 20px Lato,sans-serif;color:var(--navy)}
+  .sess .txt{flex:1;font-size:16.5px;line-height:31px;padding:6px 4px;color:#183a5a}
+  .sess.next{background:#f1f1f1}
+  .na{background:#2b2b2b;color:#fff;border-radius:6px;font-size:20px;padding:6px 10px;margin:0 26px 0 8px}
+
+  /* ---------- quarters ---------- */
+  .quarters{display:flex;align-items:center;gap:7px;padding:10px 16px 6px}
+  .q{width:34px;height:34px;border:2px solid var(--text);border-radius:8px;background:#fff;color:var(--text);
+     font:400 15px Lato,sans-serif;cursor:pointer}
+  .q.active{background:var(--text);color:#fff}
+  .qdates{font-size:14px;font-weight:700;margin-left:16px;color:var(--text)}
+  .qfade{flex:1;height:38px;margin-left:30px;background:linear-gradient(90deg,#fff,#f6f6f6)}
+
+  .hint{padding:16px 5px 8px}
+  .hint i{display:block;font-size:20px;padding-left:16px;margin-bottom:6px}
+  .hint b{display:block;font-size:14.5px;line-height:21px}
+
+  /* ---------- course table ---------- */
+  .thead{display:grid;grid-template-columns:34px 66px 1fr 92px;padding:10px 0 10px 17px;
+         font-size:20px;font-weight:700}
+  .thead span:last-child{text-align:left}
+  .row{display:grid;grid-template-columns:34px 66px 1fr auto;align-items:center;
+       padding:10px 16px 10px 17px;cursor:pointer}
+  .row:nth-child(odd){background:var(--row)}
+  .row .pd,.row .rot{font-size:20px;color:var(--text)}
+  .row .rot{padding-left:18px}
+  .cname{font:700 19.5px "Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:30px}
+  .prog{font:400 19.5px "Helvetica Neue",Arial,sans-serif;color:var(--red);line-height:30px}
+  .teach{font:italic 17.5px "Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:31px}
+  .abs{font:17px "Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:31px}
+  .grade{border-radius:9px;color:#fff;font:700 20px Lato,"Helvetica Neue",Arial,sans-serif;
+         padding:9px 8px;text-shadow:1px 2px 3px rgba(0,0,0,.5);white-space:nowrap}
+  .grade.a{background:#a9cf7b}
+  .grade.b{background:#93c4dc}
+  .grade.c{background:#f0c75a}
+  .grade.d{background:#d6803f}
+  .grade.f{background:#b95036}
+  .grade.ng{background:#1f4e79;padding:9px 9px}
+  .cardfoot{height:26px;background:var(--navy);margin:12px 4px 0;border-radius:8px 8px 0 0}
+
+  /* ---------- bottom nav ---------- */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid #ddd;
+          display:flex;justify-content:space-around;align-items:center;z-index:20}
+  .tabbar button{background:none;border:0;cursor:pointer;width:60px;height:50px;display:flex;
+          align-items:center;justify-content:center}
+  .tabbar svg{width:36px;height:36px}
+
+  /* ---------- drawer ---------- */
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;
+         transition:opacity .25s;z-index:30}
+  .drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:#fff;z-index:31;
+          transform:translateX(-100%);transition:transform .25s;display:flex;flex-direction:column}
+  .open .shade{opacity:1;pointer-events:auto}
+  .open .drawer{transform:none}
+  .drawer header{background:var(--header);color:#fff;padding:28px 20px;font:700 22px Lato,sans-serif}
+  .drawer a{padding:16px 22px;border-bottom:1px solid #e6e6e6;color:var(--text);text-decoration:none;font-size:18px}
+
+  /* ---------- course detail ---------- */
+  .detailhead{background:var(--navy);color:#fff;padding:18px 20px}
+  .detailhead h2{font:700 20px "Helvetica Neue",Arial,sans-serif}
+  .detailhead p{font-size:16px;opacity:.85;margin-top:4px}
+  .detailhead .big{float:right;margin-top:-4px}
+  .cat{background:var(--header);color:#fff;padding:9px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between}
+  .asg{display:grid;grid-template-columns:1fr auto;padding:10px 16px;border-bottom:1px solid #e4e4e4;font-size:16px}
+  .asg:nth-child(even){background:#f4f4f4}
+  .asg small{display:block;font-size:13px;color:#5a7a96;margin-top:2px}
+  .asg .pts{text-align:right;font-weight:700}
+  .hidden{display:none}
+
+  .note{font-size:11px;color:#9a9a9a;text-align:center;padding:14px 0 4px}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+  <div class="topbar">
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <button class="back hidden" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 3.4 14 2 4 12l10 10 1.4-1.4L6.8 12z"/></svg></button>
+    <h1 id="title">Overview</h1>
+  </div>
+
+  <!-- ================= OVERVIEW ================= -->
+  <div class="scroll" id="overview">
+    <div class="profile">
+      <div class="avatar" id="avatar" title="Tap to change photo"></div>
+      <div class="who" id="who"></div>
+    </div>
+
+    <div class="pills" id="pills">
+      <button class="pill active">Courses</button>
+      <button class="pill">Planner</button>
+      <button class="pill">News</button>
+      <button class="pill">Reports</button>
+      <button class="pill">Test History</button>
+      <button class="pill">Attendance</button>
+    </div>
+
+    <div class="card">
+      <div class="school" id="school"></div>
+      <div class="infobar"><button class="myinfo">My Info</button></div>
+      <div class="sess"><div class="lbl">In Session</div><div class="txt" id="now"></div><div class="na">N/A</div></div>
+      <div class="sess next"><div class="lbl">Next</div><div class="txt" id="next"></div></div>
+
+      <div class="quarters" id="quarters"></div>
+
+      <div class="hint">
+        <i>Tap on course for more details</i>
+        <b>Today is day A on the rotation.</b>
+        <b>Rotation Day A : B LUNCH</b>
+        <b>Rotation Day B : D LUNCH</b>
+      </div>
+
+      <div class="thead"><span>Pd</span><span>Rot</span><span>Course</span><span>Grade</span></div>
+      <div id="courses"></div>
+    </div>
+    <div class="cardfoot"></div>
+    <div class="note">BCPS</div>
+  </div>
+
+  <!-- ================= COURSE DETAIL ================= -->
+  <div class="scroll hidden" id="detail"></div>
+
+  <!-- ================= MY INFO (profile) ================= -->
+  <div class="scroll hidden" id="info"></div>
+
+  <!-- hidden file picker used by "Change Photo" -->
+  <input type="file" accept="image/*" id="photoInput" hidden>
+
+  <!-- ================= BOTTOM NAV ================= -->
+  <nav class="tabbar">
+    <button aria-label="Home"><svg viewBox="0 0 24 24"><path fill="#0a5381" d="M12 3 1.5 12.2l1.3 1.4L4.5 12v9h6v-6h3v6h6v-9l1.7 1.6 1.3-1.4zM18 19.5h-3v-6H9v6H6v-9.1l6-5.4 6 5.4z"/><path fill="#0a5381" d="M6 10.4 12 5l6 5.4v9.1h-3v-6H9v6H6z"/></svg></button>
+    <button aria-label="News"><svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="17" height="17" rx="1" fill="none" stroke="#7a7a7a" stroke-width="1.6"/><path d="M19.5 7h2v12a1.5 1.5 0 0 1-3 0" fill="none" stroke="#7a7a7a" stroke-width="1.6"/><rect x="5" y="6" width="12" height="3" fill="#7a7a7a"/><rect x="5" y="11" width="5" height="6" fill="#9a9a9a"/><path d="M12 11.5h5M12 14h5M12 16.5h5" stroke="#7a7a7a" stroke-width="1.3"/></svg></button>
+    <button aria-label="Links"><svg viewBox="0 0 24 24"><g fill="none" stroke="#7a7a7a" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></svg></button>
+    <button aria-label="Notes"><svg viewBox="0 0 24 24"><rect x="3.5" y="3" width="14" height="18" rx="1.5" fill="none" stroke="#7a7a7a" stroke-width="1.6"/><path d="M6.5 7.5h8M6.5 10.5h8M6.5 13.5h5M6.5 16.5h4" stroke="#7a7a7a" stroke-width="1.4"/><path d="M20.5 6.5l1.6 1.6-7.4 7.4-2.3.7.7-2.3z" fill="#7a7a7a"/></svg></button>
+  </nav>
+
+  <!-- ================= DRAWER ================= -->
+  <div class="shade" id="shade"></div>
+  <aside class="drawer">
+    <header>Focus</header>
+    <a href="#" data-go="overview">Overview</a>
+    <a href="#">Planner</a><a href="#">News</a><a href="#">Reports</a>
+    <a href="#">Test History</a><a href="#">Attendance</a><a href="#">Log Out</a>
+  </aside>
+</div>
+
+<script>
+/* ---------- SAMPLE DATA (fictional) — edit freely ---------- */
+const DATA = {
+  student: {
+    name: "VICTOR CAMERO",
+    id: "623105805",
+    photo: "photo.jpg",
+    grade: "11",
+    homeroom: "01-101",
+    counselor: "Sample, C",
+    email: "student@example.com",
+  },
+  school:  "Cypress Bay High (3623)",
+  now:  "Cycle day A, Period 04 (1:15PM to 2:45PM) NC STUDY HALL 1 in Room 09-929 Teacher: Brown, L",
+  next: "Cycle day B, Period 05 BUSINESS ANALYS HON in Room 03-428 Teacher: Rios, J",
+  quarters: { Q1:"08/18-10/10", Q2:"10/13-01/07", Q3:"01/08-03/20", Q4:"03/30-06/04" },
+  activeQ: "Q2",
+  courses: [
+    { pd:"01", rot:"A", name:"AP ENG LIT COMPO", teacher:"Waite, S - 03-344", ex:2, unx:3, tardy:4, pct:65 },
+    { pd:"02", rot:"A", name:"AP HUMAN GEOG", teacher:"Tienjaroonkul, H - 03-414", ex:3, unx:3, tardy:2, pct:84 },
+    { pd:"03", rot:"A", name:"MARINE SCI 1 HON", teacher:"Rendon, J - 01-210", ex:3, unx:5, tardy:0, pct:81 },
+    { pd:"04", rot:"A", name:"NC STUDY HALL 1", teacher:"Brown, L - 09-929", ex:3, unx:2, tardy:0, pct:null, inProgress:true },
+    { pd:"05", rot:"B", name:"BUSINESS ANALYS HON", teacher:"Rios, J - 03-428", ex:2, unx:3, tardy:3, pct:95 },
+    { pd:"06", rot:"B", name:"COMPRE LAW HON", teacher:"Petraitis, T - 09-940", ex:2, unx:2, tardy:0, pct:100 },
+    { pd:"07", rot:"B", name:"PROB STAT W/APPS HON", teacher:"Weidler, W - 08-822", ex:2, unx:5, tardy:0, pct:72 },
+    { pd:"08", rot:"B", name:"NC STUDY HALL 2", teacher:"Brown, L - 09-929", ex:3, unx:2, tardy:0, pct:null },
+  ]
+};
+
+/* ---------- scale 603-unit layout to the device width (max 430px on desktop) ---------- */
+function fit(){ document.documentElement.style.setProperty('--z', Math.min(innerWidth,430)/603); }
+fit(); addEventListener('resize', fit);
+
+/* ---------- helpers ---------- */
+function letter(p){
+  if(p==null) return {t:"NG",c:"ng"};
+  const L = p>=90?"A":p>=88?"B+":p>=80?"B":p>=70?"C":p>=67?"D+":p>=60?"D":"F";
+  return {t:`${p}% ${L}`, c: L==="A"?"a": L.startsWith("B")?"b": L.startsWith("D")?"d": L==="F"?"f":"c"};
+}
+const $ = s => document.querySelector(s);
+
+/* ---------- profile photo ---------- */
+const PHOTO_KEY = "test3.photo";   // where an uploaded photo is saved in the browser
+const SILHOUETTE = `<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="13" fill="#b9b9b9"/><path d="M6 64c2-16 13-23 26-23s24 7 26 23z" fill="#b9b9b9"/></svg>`;
+
+// Uploaded photo wins; otherwise the file named in DATA.student.photo; otherwise nothing.
+function photoSrc(){ return localStorage.getItem(PHOTO_KEY) || DATA.student.photo || ""; }
+
+// Draw the silhouette first, then swap in the photo only if it actually loads.
+function paintAvatar(el){
+  el.innerHTML = SILHOUETTE;
+  const src = photoSrc();
+  if(!src) return;
+  const img = new Image();
+  img.alt = "Profile photo";
+  img.onload = () => { el.innerHTML = ""; el.appendChild(img); };
+  img.src = src;   // if the file is missing, onload never fires and the silhouette stays
+}
+function refreshAvatars(){ document.querySelectorAll(".avatar").forEach(paintAvatar); }
+
+// When a picture is chosen: crop it to a square, shrink it to 320px, save it.
+$("#photoInput").onchange = e => {
+  const file = e.target.files[0]; if(!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const S = 320, m = Math.min(img.width, img.height);
+    const c = document.createElement("canvas"); c.width = c.height = S;
+    c.getContext("2d").drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, S, S);
+    localStorage.setItem(PHOTO_KEY, c.toDataURL("image/jpeg", 0.85));
+    URL.revokeObjectURL(img.src);
+    refreshAvatars();
+  };
+  img.onerror = () => alert("This browser can't read that image type. Try a JPG or PNG.");
+  img.src = URL.createObjectURL(file);
+  e.target.value = "";   // lets you pick the same file again later
+};
+const pickPhoto = () => $("#photoInput").click();
+
+/* ---------- switching screens ---------- */
+const VIEWS = ["overview", "detail", "info"];
+function show(id, title){
+  VIEWS.forEach(v => $("#"+v).classList.toggle("hidden", v !== id));
+  const home = id === "overview";
+  $("#burger").classList.toggle("hidden", !home);
+  $("#back").classList.toggle("hidden", home);
+  $("#title").textContent = title;
+  if(!home) $("#"+id).scrollTop = 0;
+}
+
+/* ---------- render overview ---------- */
+$("#who").innerHTML = `${DATA.student.name}<br>(${DATA.student.id})`;
+paintAvatar($("#avatar"));
+$("#avatar").onclick = pickPhoto;
+$("#school").textContent = DATA.school;
+$("#now").textContent = DATA.now;
+$("#next").textContent = DATA.next;
+
+function renderQuarters(){
+  $("#quarters").innerHTML =
+    Object.keys(DATA.quarters).map(q=>`<button class="q ${q===DATA.activeQ?"active":""}" data-q="${q}">${q}</button>`).join("")
+    + `<span class="qdates">${DATA.quarters[DATA.activeQ]}</span><span class="qfade"></span>`;
+}
+renderQuarters();
+$("#quarters").onclick = e => { const q=e.target.dataset.q; if(q){ DATA.activeQ=q; renderQuarters(); } };
+
+$("#courses").innerHTML = DATA.courses.map((c,i)=>{
+  const g = letter(c.pct);
+  return `<div class="row" data-i="${i}">
+    <div class="pd">${c.pd}</div><div class="rot">${c.rot}</div>
+    <div>
+      <div class="cname">${c.name}</div>
+      ${c.inProgress?'<div class="prog">In Progress</div>':''}
+      <div class="teach">${c.teacher}</div>
+      <div class="abs">Ex: ${c.ex} | Unx: ${c.unx} | Tardy: ${c.tardy}</div>
+    </div>
+    <div class="grade ${g.c}">${g.t}</div>
+  </div>`;
+}).join("");
+
+$("#pills").onclick = e => {
+  if(!e.target.classList.contains("pill")) return;
+  document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));
+  e.target.classList.add("active");
+};
+
+/* ---------- course detail ---------- */
+function showDetail(c){
+  const g = letter(c.pct);
+  const cats = [
+    {name:"Tests", w:"40%", items:[["Unit 3 Test","10/30",[46,50]],["Unit 4 Test","11/20",[43,50]]]},
+    {name:"Quizzes", w:"30%", items:[["Quiz 3.1","10/22",[9,10]],["Quiz 4.1","11/12",[10,10]],["Quiz 4.2","12/03",[8,10]]]},
+    {name:"Classwork", w:"30%", items:[["Lab Report","11/05",[19,20]],["Warm-ups wk 12","11/14",[10,10]],["Project Draft","12/10",["NG",25]]]},
+  ];
+  $("#detail").innerHTML = `
+    <div class="detailhead"><span class="grade ${g.c} big">${g.t}</span>
+      <h2>${c.name}</h2><p>${c.teacher} · Period ${c.pd} · ${DATA.activeQ}</p></div>
+    ${cats.map(cat=>`<div class="cat"><span>${cat.name}</span><span>${cat.w}</span></div>
+      ${cat.items.map(([n,d,[a,b]])=>`<div class="asg"><div>${n}<small>Due ${d}</small></div>
+        <div class="pts">${a} / ${b}</div></div>`).join("")}`).join("")}
+    <div class="note">BCPS</div>`;
+  show("detail", "Course Details");
+}
+function showOverview(){ show("overview", "Overview"); }
+
+/* ---------- My Info (profile screen) ---------- */
+function showInfo(){
+  const s = DATA.student;
+  const fields = [
+    ["Name", s.name], ["Student ID", s.id], ["Grade", s.grade],
+    ["School", DATA.school], ["Homeroom", s.homeroom],
+    ["Counselor", s.counselor], ["Email", s.email],
+  ];
+  $("#info").innerHTML = `
+    <div class="infohead">
+      <div class="avatar lg"></div>
+      <div class="who">${s.name}</div>
+      <div class="photobtns">
+        <button id="chgPhoto">Change Photo</button>
+        <button id="rmPhoto" class="ghost">Remove Photo</button>
+      </div>
+    </div>
+    <div class="cat"><span>Student Information</span></div>
+    ${fields.map(([k,v]) => `<div class="asg"><div>${k}</div><div class="pts">${v ?? "—"}</div></div>`).join("")}
+    <div class="note">BCPS</div>`;
+  refreshAvatars();
+  $("#info .avatar").onclick = pickPhoto;
+  $("#chgPhoto").onclick = pickPhoto;
+  $("#rmPhoto").onclick = () => { localStorage.removeItem(PHOTO_KEY); refreshAvatars(); };
+  show("info", "My Info");
+}
+document.querySelector(".myinfo").onclick = showInfo;
+$("#courses").onclick = e => { const r=e.target.closest(".row"); if(r) showDetail(DATA.courses[r.dataset.i]); };
+$("#back").onclick = showOverview;
+
+/* ---------- drawer ---------- */
+$("#burger").onclick = () => $("#app").classList.add("open");
+$("#shade").onclick = () => $("#app").classList.remove("open");
+document.querySelectorAll(".drawer a").forEach(a=>a.onclick = e => {
+  e.preventDefault(); $("#app").classList.remove("open"); if(a.dataset.go) showOverview();
+});
+</script>
+</body>
+</html>
